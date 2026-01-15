@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Transition Countdown</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', monospace;
+            overflow-x: hidden;
+            position: relative;
+            padding: 40px 20px;
+        }
+
+        /* Scanning line effect */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Moving scan line */
+        .scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(to bottom,
+                transparent,
+                rgba(255, 180, 0, 0.3),
+                transparent
+            );
+            animation: scan 3s linear infinite;
+            z-index: 101;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .container {
+            text-align: center;
+            z-index: 10;
+        }
+
+        .header {
+            margin-bottom: 20px;
+        }
+
+        .from-role, .to-role {
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin: 10px 0;
+        }
+
+        .from-role {
+            color: #666;
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .to-role {
+            color: #ffb400;
+            text-shadow: 0 0 10px #ffb400, 0 0 20px #ffb400;
+            animation: textPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes textPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .arrow {
+            font-size: 2rem;
+            color: #ffb400;
+            margin: 15px 0;
+            animation: arrowBlink 1s ease-in-out infinite;
+        }
+
+        @keyframes arrowBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .countdown-wrapper {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+            border: 3px solid #ffb400;
+            border-radius: 10px;
+            padding: 40px 60px;
+            position: relative;
+            box-shadow:
+                0 0 20px rgba(255, 180, 0, 0.3),
+                inset 0 0 60px rgba(255, 180, 0, 0.05);
+        }
+
+        .countdown-wrapper::before,
+        .countdown-wrapper::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #ffb400;
+        }
+
+        .countdown-wrapper::before {
+            top: -3px;
+            left: -3px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .countdown-wrapper::after {
+            bottom: -3px;
+            right: -3px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .countdown-label {
+            color: #ffb400;
+            font-size: 0.9rem;
+            letter-spacing: 5px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .countdown {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .time-segment {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .time-value {
+            font-size: 4rem;
+            font-weight: 900;
+            color: #ff0000;
+            text-shadow:
+                0 0 10px #ff0000,
+                0 0 20px #ff0000,
+                0 0 40px #ff0000;
+            letter-spacing: 5px;
+            min-width: 120px;
+            animation: digitFlicker 0.1s infinite;
+        }
+
+        @keyframes digitFlicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.97; }
+        }
+
+        .time-label {
+            color: #666;
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        .separator {
+            font-size: 4rem;
+            color: #ff0000;
+            text-shadow: 0 0 10px #ff0000;
+            animation: blink 1s step-end infinite;
+            margin-top: -20px;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .target-date {
+            margin-top: 30px;
+            color: #444;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+        }
+
+        .beep-indicator {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 15px;
+            height: 15px;
+            background: #ff0000;
+            border-radius: 50%;
+            animation: beepPulse 1s ease-in-out infinite;
+            box-shadow: 0 0 10px #ff0000;
+        }
+
+        @keyframes beepPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+        .corner-decoration {
+            position: fixed;
+            color: #333;
+            font-size: 0.6rem;
+            letter-spacing: 2px;
+        }
+
+        .corner-decoration.top-left {
+            top: 20px;
+            left: 20px;
+        }
+
+        .corner-decoration.top-right {
+            top: 20px;
+            right: 20px;
+        }
+
+        .corner-decoration.bottom-left {
+            bottom: 20px;
+            left: 20px;
+        }
+
+        /* Completed state */
+        .completed .time-value {
+            color: #00ff00;
+            text-shadow:
+                0 0 10px #00ff00,
+                0 0 20px #00ff00,
+                0 0 40px #00ff00;
+            animation: celebration 0.5s ease-in-out infinite;
+        }
+
+        .completed .countdown-wrapper {
+            border-color: #00ff00;
+            box-shadow:
+                0 0 20px rgba(0, 255, 0, 0.3),
+                inset 0 0 60px rgba(0, 255, 0, 0.05);
+        }
+
+        .completed .beep-indicator {
+            background: #00ff00;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        @keyframes celebration {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .completion-message {
+            display: none;
+            color: #00ff00;
+            font-size: 1.5rem;
+            margin-top: 20px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px #00ff00;
+            animation: textPulse 1s ease-in-out infinite;
+        }
+
+        .completed .completion-message {
+            display: block;
+        }
+
+        /* Audio control */
+        .audio-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: 1px solid #ffb400;
+            color: #ffb400;
+            padding: 8px 15px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.7rem;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            z-index: 200;
+        }
+
+        .audio-toggle:hover {
+            background: #ffb400;
+            color: #000;
+        }
+
+        .audio-toggle.muted {
+            opacity: 0.5;
+        }
+
+        /* Team Section */
+        .team-section {
+            margin-top: 50px;
+            z-index: 10;
+        }
+
+        .team-label {
+            color: #ffb400;
+            font-size: 0.9rem;
+            letter-spacing: 5px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        .team-grid {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .team-member {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .member-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid #ffb400;
+            object-fit: cover;
+            box-shadow: 0 0 15px rgba(255, 180, 0, 0.3);
+            background: #1a1a1a;
+        }
+
+        .member-name {
+            color: #888;
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            max-width: 100px;
+            text-align: center;
+        }
+
+        .member-role {
+            color: #555;
+            font-size: 0.5rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .team-member.new-member .member-role {
+            color: #00aa00;
+        }
+
+        /* Offset animation for second new member */
+        .card-inner.delayed {
+            animation-delay: -2s;
+        }
+
+        /* Rotating Card for New Member */
+        .new-member-card {
+            perspective: 1000px;
+        }
+
+        .card-inner {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: flipCard 4s ease-in-out infinite;
+        }
+
+        @keyframes flipCard {
+            0%, 45% { transform: rotateY(0deg); }
+            50%, 95% { transform: rotateY(180deg); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 50%;
+            border: 2px solid #ffb400;
+            box-shadow: 0 0 15px rgba(255, 180, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+        }
+
+        .question-mark {
+            font-size: 2.5rem;
+            color: #ff0000;
+            text-shadow: 0 0 10px #ff0000;
+            animation: questionPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes questionPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background: #1a1a1a;
+        }
+
+        .card-back img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .new-member .member-name {
+            color: #00ff00;
+            text-shadow: 0 0 5px #00ff00;
+        }
+
+        /* Plus sign between existing team and new member */
+        .plus-sign {
+            color: #ffb400;
+            font-size: 2rem;
+            margin: 0 10px;
+            animation: plusPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes plusPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        /* Dossier Cards */
+        .team-member {
+            position: relative;
+        }
+
+        .dossier {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            width: 220px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+            border: 2px solid #ffb400;
+            border-radius: 8px;
+            padding: 15px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            margin-bottom: 10px;
+            box-shadow: 0 0 20px rgba(255, 180, 0, 0.4);
+        }
+
+        .team-member:hover .dossier {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) scale(1);
+        }
+
+        .dossier::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 8px solid #ffb400;
+        }
+
+        .dossier-header {
+            color: #ff0000;
+            font-size: 0.6rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #333;
+        }
+
+        .dossier-field {
+            margin-bottom: 8px;
+        }
+
+        .dossier-label {
+            color: #ffb400;
+            font-size: 0.5rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .dossier-value {
+            color: #888;
+            font-size: 0.55rem;
+            letter-spacing: 1px;
+        }
+
+        .dossier-classified {
+            color: #ff0000;
+            font-size: 0.5rem;
+            letter-spacing: 2px;
+            text-align: center;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #333;
+            animation: classifiedBlink 2s ease-in-out infinite;
+        }
+
+        @keyframes classifiedBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Final Countdown Mode */
+        .final-countdown .countdown-wrapper {
+            animation: urgentPulse 0.5s ease-in-out infinite;
+        }
+
+        .final-countdown .time-value {
+            animation: urgentFlash 0.25s ease-in-out infinite;
+        }
+
+        .final-countdown .beep-indicator {
+            animation: urgentBeep 0.25s ease-in-out infinite;
+        }
+
+        @keyframes urgentPulse {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(255, 0, 0, 0.3), inset 0 0 60px rgba(255, 0, 0, 0.05);
+                border-color: #ff0000;
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(255, 0, 0, 0.6), inset 0 0 80px rgba(255, 0, 0, 0.1);
+                border-color: #ff4444;
+            }
+        }
+
+        @keyframes urgentFlash {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.02); }
+        }
+
+        @keyframes urgentBeep {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.5); }
+        }
+
+        .final-countdown .countdown-label {
+            color: #ff0000;
+            animation: labelFlash 0.5s ease-in-out infinite;
+        }
+
+        @keyframes labelFlash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ===== INTRO SCREEN ===== */
+        .intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+            transition: opacity 1s ease;
+        }
+
+        .intro-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .intro-previously {
+            color: #ffb400;
+            font-size: 1.5rem;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeInText 1s ease forwards;
+        }
+
+        .intro-story {
+            max-width: 600px;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .intro-story p {
+            color: #888;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            line-height: 2;
+            margin-bottom: 15px;
+            opacity: 0;
+        }
+
+        .intro-story p:nth-child(1) { animation: fadeInText 0.8s ease 0.5s forwards; }
+        .intro-story p:nth-child(2) { animation: fadeInText 0.8s ease 1.5s forwards; }
+        .intro-story p:nth-child(3) { animation: fadeInText 0.8s ease 2.5s forwards; }
+        .intro-story p:nth-child(4) { animation: fadeInText 0.8s ease 3.5s forwards; }
+
+        .intro-skip {
+            position: absolute;
+            bottom: 40px;
+            color: #444;
+            font-size: 0.6rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: color 0.3s;
+            opacity: 0;
+            animation: fadeInText 0.5s ease 1s forwards;
+        }
+
+        .intro-skip:hover {
+            color: #ffb400;
+        }
+
+        @keyframes fadeInText {
+            to { opacity: 1; }
+        }
+
+        /* ===== SPLIT SCREEN EFFECT ===== */
+        .split-panel {
+            position: fixed;
+            background: #000;
+            z-index: 9999;
+            transition: transform 1s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        .split-panel.top {
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            border-bottom: 2px solid #ffb400;
+            transform: translateY(0);
+        }
+
+        .split-panel.bottom {
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            border-top: 2px solid #ffb400;
+            transform: translateY(0);
+        }
+
+        .split-panel.open.top {
+            transform: translateY(-100%);
+        }
+
+        .split-panel.open.bottom {
+            transform: translateY(100%);
+        }
+
+        /* ===== GLITCH EFFECT ===== */
+        .glitch-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: transparent;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0;
+        }
+
+        .glitch-overlay.active {
+            animation: glitchFlash 0.15s steps(2) forwards;
+        }
+
+        @keyframes glitchFlash {
+            0% {
+                opacity: 1;
+                background: rgba(255, 0, 0, 0.1);
+                transform: translate(-2px, 1px);
+            }
+            25% {
+                background: rgba(0, 255, 255, 0.1);
+                transform: translate(2px, -1px);
+            }
+            50% {
+                background: rgba(255, 0, 255, 0.1);
+                transform: translate(-1px, 2px);
+            }
+            75% {
+                background: rgba(0, 255, 0, 0.1);
+                transform: translate(1px, -2px);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(0, 0);
+            }
+        }
+
+        .glitch-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 9997;
+            opacity: 0;
+        }
+
+        .glitch-lines.active {
+            opacity: 1;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(255, 255, 255, 0.03) 2px,
+                rgba(255, 255, 255, 0.03) 4px
+            );
+            animation: glitchScan 0.1s linear;
+        }
+
+        @keyframes glitchScan {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(10px); }
+        }
+
+        /* ===== DECLASSIFIED STAMP ===== */
+        .declassified-stamp {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg) scale(0);
+            color: #00ff00;
+            font-size: 1.2rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            padding: 10px 20px;
+            border: 4px solid #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+            opacity: 0;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        .completed .new-member .declassified-stamp {
+            animation: stampIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+
+        @keyframes stampIn {
+            0% {
+                transform: translate(-50%, -50%) rotate(-15deg) scale(3);
+                opacity: 0;
+            }
+            100% {
+                transform: translate(-50%, -50%) rotate(-15deg) scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ===== CLICK COUNTER ===== */
+        .click-counter {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            color: #ff0000;
+            font-size: 0.6rem;
+            letter-spacing: 2px;
+            z-index: 200;
+            cursor: default;
+            padding: 8px 12px;
+            border: 1px solid #ff0000;
+            background: rgba(255, 0, 0, 0.1);
+            text-shadow: 0 0 5px #ff0000;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+
+        .click-counter:hover {
+            color: #ff4444;
+            border-color: #ff4444;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+        }
+
+        /* ===== JACK BAUER QUOTES ===== */
+        .quote-section {
+            margin-top: 30px;
+            padding: 20px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .quote-text {
+            color: #555;
+            font-size: 0.7rem;
+            font-style: italic;
+            letter-spacing: 1px;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        .quote-author {
+            color: #ffb400;
+            font-size: 0.6rem;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- INTRO OVERLAY -->
+    <div class="intro-overlay" id="introOverlay">
+        <div class="intro-previously">Previously on...</div>
+        <div class="intro-story">
+            <p>Scott Cooper and Antony Arthur served faithfully in their previous roles...</p>
+            <p>But a new threat emerged: Applications that needed support...</p>
+            <p>Two agents. One team. One mission.</p>
+            <p>The following takes place between now and 26 January 2026...</p>
+        </div>
+        <div class="intro-skip" onclick="skipIntro()">[ CLICK TO SKIP ]</div>
+    </div>
+
+    <!-- SPLIT SCREEN PANELS -->
+    <div class="split-panel top" id="splitTop"></div>
+    <div class="split-panel bottom" id="splitBottom"></div>
+
+    <!-- GLITCH EFFECTS -->
+    <div class="glitch-overlay" id="glitchOverlay"></div>
+    <div class="glitch-lines" id="glitchLines"></div>
+
+    <div class="scanline"></div>
+
+    <button class="audio-toggle" onclick="toggleAudio()">🔊 AUDIO</button>
+
+    <div class="corner-decoration top-left">CTU // SECURE CHANNEL</div>
+    <div class="corner-decoration bottom-left">OPERATION: CAREER ADVANCE</div>
+
+    <!-- CLICK COUNTER -->
+    <div class="click-counter" id="clickCounter">PAGE VIEWS: 0</div>
+
+    <div class="container" id="container">
+        <div class="header">
+            <div class="from-role">Systems and Controls Officer</div>
+            <div class="arrow">▼</div>
+            <div class="to-role">Applications Support Analyst</div>
+        </div>
+
+        <div class="countdown-wrapper">
+            <div class="countdown-label">Time Remaining Until Promotion</div>
+
+            <div class="countdown">
+                <div class="time-segment">
+                    <div class="time-value" id="days">00</div>
+                    <div class="time-label">Days</div>
+                </div>
+                <span class="separator">:</span>
+                <div class="time-segment">
+                    <div class="time-value" id="hours">00</div>
+                    <div class="time-label">Hours</div>
+                </div>
+                <span class="separator">:</span>
+                <div class="time-segment">
+                    <div class="time-value" id="minutes">00</div>
+                    <div class="time-label">Minutes</div>
+                </div>
+                <span class="separator">:</span>
+                <div class="time-segment">
+                    <div class="time-value" id="seconds">00</div>
+                    <div class="time-label">Seconds</div>
+                </div>
+            </div>
+
+            <div class="target-date">TARGET: 26 JANUARY 2026 // 10:30</div>
+        </div>
+
+        <div class="completion-message">★ MISSION COMPLETE ★</div>
+
+        <!-- Team Section -->
+        <div class="team-section">
+            <div class="team-label">Applications Support Team</div>
+            <div class="team-grid">
+                <!-- Team Leader -->
+                <div class="team-member">
+                    <div class="dossier">
+                        <div class="dossier-header">Agent Dossier</div>
+                        <div class="dossier-field">
+                            <span class="dossier-label">Codename</span>
+                            <span class="dossier-value">The Architect</span>
+                        </div>
+                        <div class="dossier-field">
+                            <span class="dossier-label">Clearance Level</span>
+                            <span class="dossier-value">OMEGA BLACK (Beyond Top Secret)</span>
+                        </div>
+                        <div class="dossier-field">
+                            <span class="dossier-label">Special Skills</span>
+                            <span class="dossier-value">Mind control via meetings, Spreadsheet sorcery, Deadline manipulation</span>
+                        </div>
+                        <div class="dossier-field">
+                            <span class="dossier-label">Fun Fact</span>
+                            <span class="dossier-value">Once approved a ticket so fast it traveled back in time</span>
+                        </div>
+                        <div class="dossier-classified">// EYES ONLY //</div>
+                    </div>
+                    <img src="images/Mark Pearson.jfif" alt="Mark Pearson" class="member-photo">
+                    <div class="member-name">Mark Pearson</div>
+                    <div class="member-role">Team Leader</div>
+                </div>
+
+                <!-- Existing Team Member -->
+                <div class="team-member">
+                    <div class="dossier">
+                        <div class="dossier-header">Agent Dossier</div>
+                        <div class="dossier-field">
+                            <span class="dossier-label">Codename</span>
+                            <span class="dossier-value">The Legend</span>
+                        </div>
+                        <div class="dossier-field">
+                            <span class="dossier-label">Years Surviving</span>
+                            <span class="dossier-value">Classified (but impressive)</span>
+                        </div>
+                        <div class="dossier-field">
+                            <span class="dossier-label">Special Skills</span>
+                            <span class="dossier-value">Bug whisperer, Coffee-to-code conversion, Surviving legacy systems</span>
+                        </div>
+                        <div class="dossier-field">
+                            <span class="dossier-label">Fun Fact</span>
+                            <span class="dossier-value">The applications fear him. The bugs run from him.</span>
+                        </div>
+                        <div class="dossier-classified">// VETERAN STATUS //</div>
+                    </div>
+                    <img src="images/Joseph Lagden.jfif" alt="Joseph Lagden" class="member-photo">
+                    <div class="member-name">Joseph Lagden</div>
+                    <div class="member-role">Analyst</div>
+                </div>
+
+                <!-- Plus Sign -->
+                <div class="plus-sign">+</div>
+
+                <!-- New Member - Antony Arthur -->
+                <div class="team-member new-member">
+                    <div class="declassified-stamp">DECLASSIFIED</div>
+                    <div class="dossier">
+                        <div class="dossier-header">Agent Dossier</div>
+                        <div class="dossier-field">
+                            <span class="dossier-label">Codename</span>
+                            <span class="dossier-value">Double-A Battery</span>
+                        </div>
+                        <div class="dossier-field">
+                            <span class="dossier-label">Threat Level</span>
+                            <span class="dossier-value">Maximum (to system errors)</span>
+                        </div>
+                        <div class="dossier-field">
+                            <span class="dossier-label">Special Skills</span>
+                            <span class="dossier-value">Ctrl+Z mastery, Error message translator, Keeping calm when everything is on fire</span>
+                        </div>
+                        <div class="dossier-field">
+                            <span class="dossier-label">Fun Fact</span>
+                            <span class="dossier-value">His keyboard has a restraining order against bugs</span>
+                        </div>
+                        <div class="dossier-classified">// ROOKIE OF THE YEAR //</div>
+                    </div>
+                    <div class="new-member-card">
+                        <div class="card-inner">
+                            <div class="card-front">
+                                <span class="question-mark">?</span>
+                            </div>
+                            <div class="card-back">
+                                <img src="images/Antony Arthur.jpeg" alt="Antony Arthur">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="member-name">Antony Arthur</div>
+                    <div class="member-role">New Analyst</div>
+                </div>
+
+                <!-- New Member - Scott Cooper (You!) -->
+                <div class="team-member new-member">
+                    <div class="declassified-stamp">DECLASSIFIED</div>
+                    <div class="dossier">
+                        <div class="dossier-header">Agent Dossier</div>
+                        <div class="dossier-field">
+                            <span class="dossier-label">Codename</span>
+                            <span class="dossier-value">Agent Cooper (No relation to D.B.)</span>
+                        </div>
+                        <div class="dossier-field">
+                            <span class="dossier-label">Previous Cover</span>
+                            <span class="dossier-value">Systems & Controls (Deep undercover)</span>
+                        </div>
+                        <div class="dossier-field">
+                            <span class="dossier-label">Special Skills</span>
+                            <span class="dossier-value">Turning it off and on again, Looking busy in meetings, Professional Googling</span>
+                        </div>
+                        <div class="dossier-field">
+                            <span class="dossier-label">Fun Fact</span>
+                            <span class="dossier-value">Built this countdown page instead of actual work</span>
+                        </div>
+                        <div class="dossier-classified">// THE CHOSEN ONE //</div>
+                    </div>
+                    <div class="new-member-card">
+                        <div class="card-inner delayed">
+                            <div class="card-front">
+                                <span class="question-mark">?</span>
+                            </div>
+                            <div class="card-back">
+                                <img src="images/Scott Cooper.jpeg" alt="Scott Cooper">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="member-name">Scott Cooper</div>
+                    <div class="member-role">New Analyst</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- JACK BAUER QUOTES -->
+        <div class="quote-section">
+            <div class="quote-text" id="quoteText">"I've closed 47 tickets since midnight. I haven't slept in over 24 hours. So maybe you should be a little more afraid of that bug than you are now."</div>
+            <div class="quote-author">- Jack Bauer, IT Division</div>
+        </div>
+    </div>
+
+    <div class="beep-indicator"></div>
+
+    <script>
+        // Target date: 26 January 2026 at 10:30
+        const targetDate = new Date('2026-01-26T10:30:00').getTime();
+
+        // Audio state
+        let audioEnabled = false;
+
+        // ===== JACK BAUER QUOTES (Tech Edition) =====
+        const jackBauerQuotes = [
+            "I've closed 47 tickets since midnight. I haven't slept in over 24 hours. So maybe you should be a little more afraid of that bug than you are now.",
+            "We don't have time for a full deployment. Trust me, I've done this before.",
+            "You have no idea what I'm capable of... with admin access.",
+            "The server isn't responding. I'm going to need a hacksaw... I mean, a hard reboot.",
+            "I've been trained to endure legacy systems. This codebase doesn't scare me.",
+            "There's no time for documentation. There's never any time for documentation.",
+            "Every commit I make, I make for the team.",
+            "Dammit Chloe, just give me the database credentials!",
+            "We don't have the luxury of asking why it works, only that it does.",
+            "I'm going to need you to turn it off and on again. NOW.",
+            "The firewall is down. We have less than 24 hours before the audit.",
+            "Tell me where the config file is, or I start deleting production data.",
+            "I didn't want to have to do this, but you've left me no choice... I'm escalating to management.",
+            "Copy that. I'm going dark... my laptop battery is at 2%.",
+            "The only thing I can promise you is that I will never give up... until the ticket is resolved."
+        ];
+
+        function updateQuote() {
+            const quoteEl = document.getElementById('quoteText');
+            const randomQuote = jackBauerQuotes[Math.floor(Math.random() * jackBauerQuotes.length)];
+            quoteEl.style.opacity = '0';
+            setTimeout(() => {
+                quoteEl.textContent = '"' + randomQuote + '"';
+                quoteEl.style.opacity = '1';
+            }, 500);
+        }
+
+        // Change quote every 30 seconds
+        setInterval(updateQuote, 30000);
+
+        // ===== CLICK COUNTER =====
+        function updateClickCounter() {
+            let views = parseInt(localStorage.getItem('countdownViews') || '0');
+            views++;
+            localStorage.setItem('countdownViews', views.toString());
+            document.getElementById('clickCounter').textContent = 'TIMES SCOTT HAS CHECKED: ' + views;
+        }
+
+        // ===== INTRO & SPLIT SCREEN =====
+        let introComplete = false;
+
+        function skipIntro() {
+            if (introComplete) return;
+            introComplete = true;
+
+            const intro = document.getElementById('introOverlay');
+            const splitTop = document.getElementById('splitTop');
+            const splitBottom = document.getElementById('splitBottom');
+
+            intro.classList.add('hidden');
+
+            setTimeout(() => {
+                splitTop.classList.add('open');
+                splitBottom.classList.add('open');
+                playDoubleBeep();
+            }, 500);
+
+            setTimeout(() => {
+                splitTop.style.display = 'none';
+                splitBottom.style.display = 'none';
+            }, 1500);
+        }
+
+        // Auto-skip intro after 6 seconds
+        setTimeout(skipIntro, 6000);
+
+        // ===== GLITCH EFFECT =====
+        function triggerGlitch() {
+            const overlay = document.getElementById('glitchOverlay');
+            const lines = document.getElementById('glitchLines');
+
+            overlay.classList.add('active');
+            lines.classList.add('active');
+
+            setTimeout(() => {
+                overlay.classList.remove('active');
+                lines.classList.remove('active');
+            }, 150);
+        }
+
+        // Random glitches every 10-30 seconds
+        function scheduleGlitch() {
+            const delay = 10000 + Math.random() * 20000;
+            setTimeout(() => {
+                triggerGlitch();
+                scheduleGlitch();
+            }, delay);
+        }
+        scheduleGlitch();
+
+        // ===== AUDIO =====
+        // Use the actual 24 beeps audio file
+        const beepAudio = new Audio('images/24 beeps.m4a');
+        beepAudio.loop = true;
+
+        function playDoubleBeep() {
+            if (!audioEnabled) return;
+            // Audio is looping continuously when enabled
+        }
+
+        function playBeep() {
+            playDoubleBeep();
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const btn = document.querySelector('.audio-toggle');
+            btn.classList.toggle('muted', !audioEnabled);
+            btn.textContent = audioEnabled ? '🔊 AUDIO' : '🔇 MUTED';
+
+            if (audioEnabled) {
+                beepAudio.play().catch(e => console.log('Audio play failed:', e));
+            } else {
+                beepAudio.pause();
+                beepAudio.currentTime = 0;
+            }
+        }
+
+        function padNumber(num) {
+            return String(num).padStart(2, '0');
+        }
+
+        let inFinalCountdown = false;
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+            const container = document.getElementById('container');
+
+            if (distance < 0) {
+                // Countdown complete
+                container.classList.remove('final-countdown');
+                container.classList.add('completed');
+                document.getElementById('days').textContent = '00';
+                document.getElementById('hours').textContent = '00';
+                document.getElementById('minutes').textContent = '00';
+                document.getElementById('seconds').textContent = '00';
+                // Stop the beeping on completion
+                if (audioEnabled) {
+                    beepAudio.pause();
+                }
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = padNumber(days);
+            document.getElementById('hours').textContent = padNumber(hours);
+            document.getElementById('minutes').textContent = padNumber(minutes);
+            document.getElementById('seconds').textContent = padNumber(seconds);
+
+            // Final 10 seconds - dramatic mode!
+            const totalSeconds = Math.floor(distance / 1000);
+            if (totalSeconds <= 10 && totalSeconds > 0 && !inFinalCountdown) {
+                inFinalCountdown = true;
+                container.classList.add('final-countdown');
+            } else if (totalSeconds > 10 && inFinalCountdown) {
+                inFinalCountdown = false;
+                container.classList.remove('final-countdown');
+            }
+        }
+
+        // Initialize on load
+        updateClickCounter();
+
+        // Update every 100ms for smooth display
+        setInterval(updateCountdown, 100);
+        updateCountdown();
+    </script>
+</body>
+</html>
